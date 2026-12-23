@@ -5,20 +5,51 @@ import io.github.dalexen.bevel.Palette;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Moves containers while they open, and tints the shade behind them. */
 @Mixin(Screen.class)
 abstract class ScreenMixin {
+	/** Set while the container is kept from being drawn over the hotbar. */
+	@Unique
+	private boolean bevel$clipped;
+
 	@Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At("HEAD"))
 	private void bevel$startSlide(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a, final CallbackInfo ci) {
-		ContainerSlide.setCurrent(this instanceof ContainerSlide.Sliding sliding ? sliding.bevel$slideOffset() : 0);
+		if (this instanceof ContainerSlide.Sliding container) {
+			container.bevel$startFrame();
+			ContainerSlide.setCurrent(container.bevel$slideX(), container.bevel$slideY());
+		} else {
+			ContainerSlide.setCurrent(0, 0);
+		}
+
 		graphics.pose().pushMatrix();
-		graphics.pose().translate(0.0F, ContainerSlide.current());
+		graphics.pose().translate(ContainerSlide.currentX(), ContainerSlide.currentY());
+	}
+
+	/** The panel has been drawn. Next come the hotbar and the bars, then the contents of the panel. */
+	@Inject(
+		method = "extractRenderStateWithTooltipAndSubtitles",
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V")
+	)
+	private void bevel$extractHotbar(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a, final CallbackInfo ci) {
+		this.bevel$unclip(graphics);
+		if (this instanceof ContainerSlide.Sliding container && container.bevel$merged()) {
+			this.bevel$leavePose(graphics);
+			ContainerSlide.extractHud(graphics, container);
+			container.bevel$extractHotbarSlots(graphics);
+			if (ContainerSlide.currentY() > 0) {
+				this.bevel$clip(graphics);
+			}
+
+			graphics.pose().popMatrix();
+		}
 	}
 
 	@Inject(
@@ -26,20 +57,66 @@ abstract class ScreenMixin {
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;extractDeferredElements(IIF)V")
 	)
 	private void bevel$endSlide(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a, final CallbackInfo ci) {
+		this.bevel$unclip(graphics);
 		graphics.pose().popMatrix();
-		ContainerSlide.setCurrent(0);
+		ContainerSlide.setCurrent(0, 0);
 	}
 
 	/** The shade covers the whole screen, so it stays put while the container moves. */
 	@Inject(method = "extractBackground", at = @At("HEAD"))
 	private void bevel$holdShade(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a, final CallbackInfo ci) {
-		graphics.pose().pushMatrix();
-		graphics.pose().translate(0.0F, -ContainerSlide.current());
+		this.bevel$leavePose(graphics);
 	}
 
+	/** Whatever a container draws after the shade is its panel, which ends where the hotbar begins. */
 	@Inject(method = "extractBackground", at = @At("RETURN"))
 	private void bevel$releaseShade(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a, final CallbackInfo ci) {
+		if (this instanceof ContainerSlide.Sliding container && container.bevel$merged()) {
+			this.bevel$clip(graphics);
+		}
+
 		graphics.pose().popMatrix();
+	}
+
+	@Unique
+	private void bevel$leavePose(final GuiGraphicsExtractor graphics) {
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(-ContainerSlide.currentX(), -ContainerSlide.currentY());
+	}
+
+	@Unique
+	private void bevel$clip(final GuiGraphicsExtractor graphics) {
+		if (!this.bevel$clipped) {
+			graphics.enableScissor(0, 0, graphics.guiWidth(), ContainerSlide.hotbarTop());
+			this.bevel$clipped = true;
+		}
+	}
+
+	@Unique
+	private void bevel$unclip(final GuiGraphicsExtractor graphics) {
+		if (this.bevel$clipped) {
+			graphics.disableScissor();
+			this.bevel$clipped = false;
+		}
+	}
+
+	/** Containers on the hotbar believe the screen has another size, but the shade still has to cover all of it. */
+	@ModifyArg(
+		method = "extractTransparentBackground",
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fillGradient(IIIIII)V"),
+		index = 2
+	)
+	private int bevel$shadeWidth(final int width) {
+		return ContainerSlide.screenWidth();
+	}
+
+	@ModifyArg(
+		method = "extractTransparentBackground",
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fillGradient(IIIIII)V"),
+		index = 3
+	)
+	private int bevel$shadeHeight(final int height) {
+		return ContainerSlide.screenHeight();
 	}
 
 	@ModifyConstant(method = "extractTransparentBackground", constant = @Constant(intValue = -1072689136))

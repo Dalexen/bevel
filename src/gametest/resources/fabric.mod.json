@@ -11,5 +11,8 @@
 	},
 	"depends": {
 		"bevel": "*"
-	}
+	},
+	"mixins": [
+		"bevel-test.mixins.json"
+	]
 }

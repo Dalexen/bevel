@@ -265,6 +265,38 @@ system.rect(7, 7, 10, 18, OUTLINE).rect(8, 8, 9, 17, "F2B632").rect(8, 8, 8, 17,
 system.rect(7, 20, 10, 23, OUTLINE).rect(8, 21, 9, 22, "F2B632")
 system.save("toast/system", {"left": 17, "top": 30, "right": 4, "bottom": 4})
 
+# Creative tabs that sit on the sides of the panel --------------------------
+OWN = ROOT / "bevel/textures/gui/sprites"
+for picked in (False, True):
+    c = Canvas(30, 22).rect(0, 0, 29, 21, OUTLINE).rect(1, 1, 29, 20, PANEL if picked else "20232C")
+    c.rect(1, 1, 29, 1, EDGE if picked else "343845").rect(1, 1, 1, 20, ACCENT if picked else "343845")
+    for y in (0, 21):
+        c.im.putpixel((0, y), (0, 0, 0, 0))
+    suffix = "_selected" if picked else ""
+    c.save("creative_tab_left" + suffix, base=OWN)
+    c.im = c.im.transpose(Image.FLIP_LEFT_RIGHT)
+    c.save("creative_tab_right" + suffix, base=OWN)
+
+# The heart on the death screen, in two halves ------------------------------
+HEART = [
+    "..ooo...ooo..",
+    ".orrro.orrro.",
+    "orwwrrorrrrro",
+    "orwrrrrrrrrdo",
+    "orrrrrrrrrrdo",
+    ".orrrrrrrrdo.",
+    "..orrrrrrdo..",
+    "...orrrrdo...",
+    "....orrdo....",
+    ".....odo.....",
+    "......o......",
+]
+CRACK = [6, 7, 6, 5, 6, 7, 6, 5, 6, 6, 6]
+RED = {"o": OUTLINE, "r": "E8394A", "w": "FFC2C6", "d": "9E2233"}
+for side, keep in (("left", lambda x, crack: x < crack), ("right", lambda x, crack: x >= crack)):
+    rows = ["".join(k if keep(x, crack) else "." for x, k in enumerate(row)) for row, crack in zip(HEART, CRACK)]
+    Canvas(13, 11).art(0, 0, rows, RED).save(f"death/heart_{side}", base=OWN)
+
 # Mod icon ------------------------------------------------------------------
 icon = Canvas(32, 32)
 icon.rect(0, 0, 31, 31, OUTLINE).rect(1, 1, 30, 30, PANEL).grain(1, 1, 30, 30, 4).ring(1, 1, 30, 30, EDGE).notch()

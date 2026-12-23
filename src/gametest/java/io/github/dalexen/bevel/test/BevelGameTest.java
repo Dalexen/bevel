@@ -1,7 +1,9 @@
 package io.github.dalexen.bevel.test;
 
+import io.github.dalexen.bevel.DockedRecipeBook;
 import io.github.dalexen.bevel.Recolour;
 import io.github.dalexen.bevel.Sidebar;
+import io.github.dalexen.bevel.test.mixin.ContainerPosition;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -22,6 +24,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.PlainTextButton;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -42,13 +45,20 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.BeaconMenu;
 import net.minecraft.world.inventory.BrewingStandMenu;
+import net.minecraft.world.inventory.CartographyTableMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.CraftingMenu;
+import net.minecraft.world.inventory.DispenserMenu;
 import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.inventory.FurnaceMenu;
+import net.minecraft.world.inventory.GrindstoneMenu;
+import net.minecraft.world.inventory.HopperMenu;
 import net.minecraft.world.inventory.LoomMenu;
+import net.minecraft.world.inventory.MerchantMenu;
+import net.minecraft.world.inventory.ShulkerBoxMenu;
 import net.minecraft.world.inventory.SimpleContainerData;
+import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.inventory.StonecutterMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -144,18 +154,48 @@ public class BevelGameTest implements FabricClientGameTest {
 			context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 			shot(context, "inventory_opening");
 			context.waitTicks(10);
-			hoverSlot(context, 36);
+			checkMerged(context, 36);
+			checkHotbarClicks(context, 36);
 			shot(context, "inventory");
-			context.runOnClient(minecraft -> Screens.getWidgets(minecraft.gui.screen()).stream()
-				.filter(ImageButton.class::isInstance)
-				.findFirst()
-				.ifPresent(button -> ((ImageButton)button).onPress(new KeyEvent(0, 0, 0))));
-			context.getInput().setCursorPos(0, 0);
-			context.waitTicks(4);
+			toggleRecipeBook(context);
+			context.waitTicks(2);
+			shot(context, "recipe_book_opening");
+			context.waitTicks(8);
+			checkMerged(context, 36);
 			shot(context, "recipe_book");
 			context.setScreen(() -> null);
 
+			// Left open, the book must wait for the panel.
+			context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+			context.waitTicks(4);
+			shot(context, "recipe_book_left_open_1");
+			context.waitTicks(3);
+			shot(context, "recipe_book_left_open_2");
+			context.waitTicks(10);
+			for (int width : new int[] {960, 1920}) {
+				context.getInput().resizeWindow(width, HEIGHT);
+				context.waitTicks(4);
+				checkMerged(context, 36);
+				context.takeScreenshot(TestScreenshotOptions.of("recipe_book_" + width).disableCounterPrefix().withSize(width, HEIGHT));
+			}
+
+			context.getInput().resizeWindow(WIDTH, HEIGHT);
+			context.waitTicks(4);
+			// A recipe can be picked from where it is shown, which also proves the book takes clicks again.
+			clickInContainer(context, -DockedRecipeBook.WIDTH - DockedRecipeBook.GAP + 20, 12);
+			context.waitTicks(4);
+			context.runOnClient(minecraft -> {
+				if (minecraft.player.containerMenu.slots.subList(1, 5).stream().noneMatch(slot -> slot.hasItem())) {
+					throw new AssertionError("Clicking a recipe in the book did nothing");
+				}
+			});
+			shot(context, "recipe_book_clicked");
+			toggleRecipeBook(context);
+			context.waitTicks(10);
+			context.setScreen(() -> null);
+
 			menu(context, world, "chest", ChestMenu::threeRows);
+			menu(context, world, "chestDouble", ChestMenu::sixRows);
 			menu(context, world, "crafting", CraftingMenu::new);
 			resourcePackKeepsItsColours(context);
 			menu(context, world, "furnace", (id, inventory) -> {
@@ -176,6 +216,13 @@ public class BevelGameTest implements FabricClientGameTest {
 				return menu;
 			});
 			menu(context, world, "repair", AnvilMenu::new);
+			menu(context, world, "upgrade", SmithingMenu::new);
+			menu(context, world, "grindstone_title", GrindstoneMenu::new);
+			menu(context, world, "cartography_table", CartographyTableMenu::new);
+			menu(context, world, "hopper", HopperMenu::new);
+			menu(context, world, "dispenser", DispenserMenu::new);
+			menu(context, world, "shulkerBox", (id, inventory) -> new ShulkerBoxMenu(id, inventory, new SimpleContainer(27)));
+			menu(context, world, "trading", MerchantMenu::new);
 			menu(context, world, "loom", LoomMenu::new);
 			menu(context, world, "stonecutter", StonecutterMenu::new);
 			menu(context, world, "brewing", BrewingStandMenu::new);
@@ -185,13 +232,30 @@ public class BevelGameTest implements FabricClientGameTest {
 			context.waitTicks(4);
 			context.getInput().pressKey(options -> options.keyInventory);
 			context.waitTicks(6);
+			context.waitTicks(6);
+			checkMerged(context, 45);
+			checkHotbarClicks(context, 45);
 			shot(context, "creative");
+			clickInContainer(context, 207, 96);
+			checkMerged(context, 36);
+			checkHotbarClicks(context, 36);
+			shot(context, "creative_inventory");
+			clickInContainer(context, -12, 33);
+			shot(context, "creative_side_tab");
 			context.setScreen(() -> null);
 
 			world.getServer().runCommand("gamemode survival @a");
 			world.getServer().runCommand("kill @a");
-			context.waitTicks(30);
+			context.waitForScreen(DeathScreen.class);
+			context.waitTicks(6);
+			shot(context, "death_opening");
+			context.waitTicks(24);
 			shot(context, "death");
+			context.getInput().resizeWindow(960, HEIGHT);
+			context.waitTicks(30);
+			context.takeScreenshot(TestScreenshotOptions.of("death_small").disableCounterPrefix().withSize(960, HEIGHT));
+			context.getInput().resizeWindow(WIDTH, HEIGHT);
+			context.waitTicks(30);
 			world.getServer().runCommand("gamerule immediate_respawn true");
 			context.clickScreenButton("deathScreen.respawn");
 			context.waitTicks(10);
@@ -276,6 +340,12 @@ public class BevelGameTest implements FabricClientGameTest {
 		}
 
 		context.waitTicks(10);
+		int firstHotbarSlot = context.computeOnClient(minecraft -> minecraft.player.containerMenu.slots.stream()
+			.filter(slot -> slot.container instanceof Inventory && slot.getContainerSlot() == 0)
+			.findFirst()
+			.orElseThrow()
+			.index);
+		checkMerged(context, firstHotbarSlot);
 		shot(context, name);
 		context.runOnClient(minecraft -> minecraft.player.closeContainer());
 		context.waitTicks(2);
@@ -298,16 +368,78 @@ public class BevelGameTest implements FabricClientGameTest {
 		context.waitTicks(8);
 	}
 
-	private static void hoverSlot(final ClientGameTestContext context, final int index) {
-		int[] centre = context.computeOnClient(minecraft -> {
-			var slot = minecraft.player.inventoryMenu.slots.get(index);
+	private static void toggleRecipeBook(final ClientGameTestContext context) {
+		context.runOnClient(minecraft -> Screens.getWidgets(minecraft.gui.screen()).stream()
+			.filter(ImageButton.class::isInstance)
+			.findFirst()
+			.ifPresent(button -> ((ImageButton)button).onPress(new KeyEvent(0, 0, 0))));
+		context.getInput().setCursorPos(0, 0);
+	}
+
+	/** Clicks a point measured from the top left of the panel, in GUI pixels. */
+	private static void clickInContainer(final ClientGameTestContext context, final int x, final int y) {
+		int[] point = context.computeOnClient(minecraft -> {
+			var position = (ContainerPosition)minecraft.gui.screen();
 			int scale = (int)minecraft.getWindow().getGuiScale();
-			int left = (minecraft.getWindow().getGuiScaledWidth() - 176) / 2;
-			int top = (minecraft.getWindow().getGuiScaledHeight() - 166) / 2;
-			return new int[] {(left + slot.x + 8) * scale, (top + slot.y + 8) * scale};
+			return new int[] {(position.getLeftPos() + x) * scale, (position.getTopPos() + y) * scale};
 		});
+		context.getInput().setCursorPos(point[0], point[1]);
+		context.waitTicks(1);
+		context.getInput().pressMouse(1);
+		context.waitTicks(4);
+	}
+
+	/** Where a slot of the open container is on screen, in window pixels. */
+	private static int[] slotCentre(final ClientGameTestContext context, final int index) {
+		return context.computeOnClient(minecraft -> {
+			var screen = (AbstractContainerScreen<?>)minecraft.gui.screen();
+			var slot = screen.getMenu().slots.get(index);
+			var position = (ContainerPosition)screen;
+			int scale = (int)minecraft.getWindow().getGuiScale();
+			return new int[] {(position.getLeftPos() + slot.x + 8) * scale, (position.getTopPos() + slot.y + 8) * scale};
+		});
+	}
+
+	private static void hoverSlot(final ClientGameTestContext context, final int index) {
+		int[] centre = slotCentre(context, index);
 		context.getInput().setCursorPos(centre[0], centre[1]);
 		context.waitTicks(4);
+	}
+
+	/** The slots must sit exactly on the hotbar that the HUD draws, and the panel must fit on the screen. */
+	private static void checkMerged(final ClientGameTestContext context, final int firstHotbarSlot) {
+		for (int i = 0; i < 9; i++) {
+			int[] centre = slotCentre(context, firstHotbarSlot + i);
+			int column = i;
+			context.runOnClient(minecraft -> {
+				var window = minecraft.getWindow();
+				int scale = (int)window.getGuiScale();
+				int x = window.getGuiScaledWidth() / 2 - 80 + 20 * column;
+				int y = window.getGuiScaledHeight() - 11;
+				if (centre[0] != x * scale || centre[1] != y * scale) {
+					throw new AssertionError("Slot " + column + " is not on the hotbar in " + minecraft.gui.screen().getTitle().getString());
+				}
+
+				if (((ContainerPosition)minecraft.gui.screen()).getTopPos() < 0) {
+					throw new AssertionError("Off the top of the screen: " + minecraft.gui.screen().getTitle().getString());
+				}
+			});
+		}
+	}
+
+	/** Picks an item up from the hotbar and puts it back, with real clicks. */
+	private static void checkHotbarClicks(final ClientGameTestContext context, final int slot) {
+		hoverSlot(context, slot);
+		for (boolean carrying : new boolean[] {true, false}) {
+			context.getInput().pressMouse(1);
+			// Long enough that the next click does not count as a double click.
+			context.waitTicks(10);
+			context.runOnClient(minecraft -> {
+				if (minecraft.player.containerMenu.getCarried().isEmpty() == carrying) {
+					throw new AssertionError(carrying ? "Could not pick up from the hotbar" : "Could not put back on the hotbar");
+				}
+			});
+		}
 	}
 
 	/** Every button must sit inside the panel, on screen, without touching another one. */

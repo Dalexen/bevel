@@ -12,6 +12,8 @@ public final class Palette {
 	public static final int LIGHT = 0xFFE4E7EF;
 	public static final int ACCENT = 0xFF3CDB7E;
 	public static final int ACCENT_DARK = 0xFF1E8E4F;
+	public static final int DANGER = 0xFFFF5D68;
+	public static final int DANGER_DARK = 0xFF8E2531;
 
 	private Palette() {
 	}

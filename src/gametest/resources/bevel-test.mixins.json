@@ -1,0 +1,11 @@
+{
+	"required": true,
+	"package": "io.github.dalexen.bevel.test.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"ContainerPosition"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

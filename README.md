@@ -7,13 +7,17 @@ A client-side Fabric mod that redesigns the whole Minecraft 26.3 interface. It i
 | | |
 | --- | --- |
 | ![Pause menu](docs/pause.png) | ![Inventory](docs/inventory.png) |
-| ![Creative inventory](docs/creative.png) | ![Create a world](docs/create_world.png) |
+| ![Creative inventory](docs/creative.png) | ![Death screen](docs/death.png) |
+| ![Recipe book](docs/recipe_book.png) | ![Create a world](docs/create_world.png) |
 
 ## What changes
 
 - **Title screen and pause menu:** the menu is docked in a panel on the left that slides in, so the panorama or your world stays in view. The small icon buttons sit in a dock at the foot of the panel, and the player reporting button is gone from the pause menu.
 - **Buttons, sliders, tabs, text fields and check boxes:** new pixel art. Buttons fade when you point at them, and sliders fill up to the handle.
-- **Containers:** your inventory, chests, crafting tables, anvils, looms and the rest slide up out of the hotbar when you open them. They are all dark, with light labels, green progress arrows and an outlined slot under the pointer.
+- **Containers:** your inventory, chests, crafting tables, anvils, looms and the rest grow out of the hotbar. The real hotbar never moves and becomes the bottom row, while health, armor, hunger and experience ride up on top. Names are centered, and everything is dark with light labels, green progress arrows and an outlined slot under the pointer.
+- **Recipe book:** slides out from behind the panel once the panel is up, with its tabs on top.
+- **Creative inventory:** the bottom tabs are now on the sides, and the bin is at the end of the last inventory row.
+- **Death screen:** a breaking heart, a large title and the buttons side by side.
 - **HUD:** new hotbar with a selector that glides between slots, plus new experience, boss, jump and locator bars and effect icons.
 - **Everything else:** tooltips, toasts, lists, chat, player list, scoreboard, advancements, recipe book and loading screens.
 
@@ -21,6 +25,7 @@ A client-side Fabric mod that redesigns the whole Minecraft 26.3 interface. It i
 
 - Resource packs win. If a pack has its own version of a texture, you see the pack's version.
 - Containers from other mods turn dark too if they use Minecraft's standard grey panel. Buttons that other mods add to the title screen or pause menu move into the side panel.
+- Containers from other mods grow out of the hotbar too if your hotbar is their bottom row. Any others open where they normally would.
 - There are no settings. To go back to the normal interface, remove the mod.
 
 ## Install
