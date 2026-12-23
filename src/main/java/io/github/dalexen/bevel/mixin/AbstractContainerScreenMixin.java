@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import io.github.dalexen.bevel.ContainerSlide;
 import io.github.dalexen.bevel.HomeSlot;
 import io.github.dalexen.bevel.Palette;
+import io.github.dalexen.bevel.Recolour;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -31,9 +32,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Sits containers on the hotbar, with the hotbar itself as their bottom row, and centres their names. */
 @Mixin(AbstractContainerScreen.class)
 abstract class AbstractContainerScreenMixin extends Screen implements ContainerSlide.Sliding {
-	/** From the top of the panel's own hotbar slots up to where the panel is cut off. */
-	@Unique
-	private static final int BEVEL$SEAM = 3;
 	/** A hotbar this far off the middle of its panel, as in the trading screen, is lined up with the real one. */
 	@Unique
 	private static final int BEVEL$OFF_CENTRE = 20;
@@ -145,10 +143,10 @@ abstract class AbstractContainerScreenMixin extends Screen implements ContainerS
 		return true;
 	}
 
-	/** How much of the panel shows above the hotbar. */
+	/** How much of the panel shows above the hotbar: everything down to its own hotbar row. */
 	@Unique
 	private int bevel$cut() {
-		return ((HomeSlot)this.bevel$hotbar.getFirst()).bevel$homeY() - BEVEL$SEAM;
+		return ((HomeSlot)this.bevel$hotbar.getFirst()).bevel$homeY();
 	}
 
 	@Unique
@@ -204,13 +202,19 @@ abstract class AbstractContainerScreenMixin extends Screen implements ContainerS
 		return this.bevel$cut() + this.bevel$headroom() - ContainerSlide.currentY();
 	}
 
+	/** The real bottom edge of the panel is behind the hotbar, so it gets a new one that rests on the hotbar. */
+	@Override
+	public void bevel$extractFoot(final GuiGraphicsExtractor graphics) {
+		int left = this.leftPos + ContainerSlide.currentX();
+		int right = left + this.imageWidth;
+		int bottom = ContainerSlide.hotbarTop();
+		boolean dark = Recolour.panelsAreDark();
+		graphics.fill(left + 2, bottom - 3, right - 1, bottom - 1, dark ? Palette.SHADOW : 0xFF555555);
+		graphics.fill(left + 1, bottom - 1, right - 1, bottom, dark ? Palette.OUTLINE : 0xFF000000);
+	}
+
 	@Override
 	public void bevel$extractHotbarSlots(final GuiGraphicsExtractor graphics) {
-		if (this.imageWidth > ContainerSlide.HOTBAR_WIDTH) {
-			// The hotbar closes off the bottom of the panel, except where the panel is wider.
-			graphics.fill(this.leftPos, ContainerSlide.hotbarTop() - 1, this.leftPos + this.imageWidth, ContainerSlide.hotbarTop(), Palette.OUTLINE);
-		}
-
 		this.bevel$drawingHotbar = true;
 		graphics.pose().pushMatrix();
 		graphics.pose().translate(this.leftPos, this.topPos);

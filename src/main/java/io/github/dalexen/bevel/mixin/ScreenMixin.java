@@ -42,10 +42,11 @@ abstract class ScreenMixin {
 		this.bevel$unclip(graphics);
 		if (this instanceof ContainerSlide.Sliding container && container.bevel$merged()) {
 			this.bevel$leavePose(graphics);
+			container.bevel$extractFoot(graphics);
 			ContainerSlide.extractHud(graphics, container);
 			container.bevel$extractHotbarSlots(graphics);
 			if (ContainerSlide.currentY() > 0) {
-				this.bevel$clip(graphics);
+				this.bevel$clip(graphics, ContainerSlide.hotbarTop() - 1);
 			}
 
 			graphics.pose().popMatrix();
@@ -72,7 +73,7 @@ abstract class ScreenMixin {
 	@Inject(method = "extractBackground", at = @At("RETURN"))
 	private void bevel$releaseShade(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a, final CallbackInfo ci) {
 		if (this instanceof ContainerSlide.Sliding container && container.bevel$merged()) {
-			this.bevel$clip(graphics);
+			this.bevel$clip(graphics, ContainerSlide.hotbarTop() - 1);
 		}
 
 		graphics.pose().popMatrix();
@@ -85,9 +86,9 @@ abstract class ScreenMixin {
 	}
 
 	@Unique
-	private void bevel$clip(final GuiGraphicsExtractor graphics) {
+	private void bevel$clip(final GuiGraphicsExtractor graphics, final int bottom) {
 		if (!this.bevel$clipped) {
-			graphics.enableScissor(0, 0, graphics.guiWidth(), ContainerSlide.hotbarTop());
+			graphics.enableScissor(0, 0, graphics.guiWidth(), bottom);
 			this.bevel$clipped = true;
 		}
 	}

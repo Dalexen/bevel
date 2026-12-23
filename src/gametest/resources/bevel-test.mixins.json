@@ -3,7 +3,8 @@
 	"package": "io.github.dalexen.bevel.test.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"ContainerPosition"
+		"ContainerPosition",
+		"PlayerLatency"
 	],
 	"injectors": {
 		"defaultRequire": 1

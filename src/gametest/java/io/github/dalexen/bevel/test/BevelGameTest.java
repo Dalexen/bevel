@@ -4,6 +4,8 @@ import io.github.dalexen.bevel.DockedRecipeBook;
 import io.github.dalexen.bevel.Recolour;
 import io.github.dalexen.bevel.Sidebar;
 import io.github.dalexen.bevel.test.mixin.ContainerPosition;
+import io.github.dalexen.bevel.test.mixin.PlayerLatency;
+import com.mojang.authlib.GameProfile;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -11,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
 import javax.imageio.ImageIO;
@@ -37,6 +40,7 @@ import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.options.VideoSettingsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
@@ -121,9 +125,42 @@ public class BevelGameTest implements FabricClientGameTest {
 			shot(context, "hud");
 			context.getInput().pressKey(options -> options.keyHotbarSlots[4]);
 			context.waitTicks(10);
+			context.runOnClient(minecraft -> minecraft.gui.toastManager().clear());
 			context.getInput().holdKey(options -> options.keyPlayerList);
 			context.waitTicks(4);
+			context.waitTicks(4);
 			shot(context, "player_list");
+			fillPlayerList(context, 7);
+			context.waitTicks(1);
+			shot(context, "player_list_some");
+			fillPlayerList(context, 70);
+			context.runOnClient(minecraft -> {
+				minecraft.gui.hud.getTabList().setHeader(Component.literal("Welcome to the server"));
+				minecraft.gui.hud.getTabList().setFooter(Component.literal("Two lines of footer\nfrom the server"));
+			});
+			context.waitTicks(1);
+			shot(context, "player_list_full");
+			// Hearts beside every name, and a score of your own.
+			world.getServer().runCommand("scoreboard objectives add hearts dummy");
+			world.getServer().runCommand("scoreboard objectives modify hearts rendertype hearts");
+			world.getServer().runCommand("scoreboard players set @a hearts 13");
+			for (int i = 0; i < 1000; i += 200) {
+				world.getServer().runCommand("scoreboard players set Builder" + i * 7919 % 1000 + " hearts 20");
+			}
+
+			world.getServer().runCommand("scoreboard players set Builder84 hearts 7");
+			world.getServer().runCommand("scoreboard objectives setdisplay list hearts");
+			context.waitTicks(4);
+			shot(context, "player_list_hearts");
+			world.getServer().runCommand("scoreboard objectives setdisplay list gems");
+			world.getServer().runCommand("scoreboard players set @a gems 1234");
+			context.waitTicks(4);
+			shot(context, "player_list_scores");
+			world.getServer().runCommand("scoreboard players reset @a gems");
+			context.runOnClient(minecraft -> {
+				minecraft.gui.hud.getTabList().reset();
+				minecraft.player.connection.getListedOnlinePlayers().removeIf(info -> !info.getProfile().id().equals(minecraft.player.getUUID()));
+			});
 			context.getInput().releaseKey(options -> options.keyPlayerList);
 
 			context.setScreen(() -> new PauseScreen(true));
@@ -366,6 +403,18 @@ public class BevelGameTest implements FabricClientGameTest {
 		});
 		context.getInput().setCursorPos(centre[0], centre[1]);
 		context.waitTicks(8);
+	}
+
+	/** Adds made-up players to the list, with every kind of connection. */
+	private static void fillPlayerList(final ClientGameTestContext context, final int count) {
+		context.runOnClient(minecraft -> {
+			int[] latencies = {-1, 40, 200, 400, 800, 2000};
+			for (int i = 0; i < count; i++) {
+				PlayerInfo info = new PlayerInfo(new GameProfile(new UUID(count, i), "Builder" + (i * 7919 % 1000)), false);
+				((PlayerLatency)info).callSetLatency(latencies[i % latencies.length]);
+				minecraft.player.connection.getListedOnlinePlayers().add(info);
+			}
+		});
 	}
 
 	private static void toggleRecipeBook(final ClientGameTestContext context) {

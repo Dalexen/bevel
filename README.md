@@ -9,6 +9,7 @@ A client-side Fabric mod that redesigns the whole Minecraft 26.3 interface. It i
 | ![Pause menu](docs/pause.png) | ![Inventory](docs/inventory.png) |
 | ![Creative inventory](docs/creative.png) | ![Death screen](docs/death.png) |
 | ![Recipe book](docs/recipe_book.png) | ![Create a world](docs/create_world.png) |
+| ![Player list](docs/player_list.png) | ![Chest](docs/chest.png) |
 
 ## What changes
 
@@ -18,8 +19,9 @@ A client-side Fabric mod that redesigns the whole Minecraft 26.3 interface. It i
 - **Recipe book:** slides out from behind the panel once the panel is up, with its tabs on top.
 - **Creative inventory:** the bottom tabs are now on the sides, and the bin is at the end of the last inventory row.
 - **Death screen:** a breaking heart, a large title and the buttons side by side.
+- **Player list:** one framed panel below the boss bars, with a player count, connection bars in Bevel's colors and your own row marked.
 - **HUD:** new hotbar with a selector that glides between slots, plus new experience, boss, jump and locator bars and effect icons.
-- **Everything else:** tooltips, toasts, lists, chat, player list, scoreboard, advancements, recipe book and loading screens.
+- **Everything else:** tooltips, toasts, lists, chat, scoreboard, advancements, recipe book and loading screens.
 
 ## Good to know
 

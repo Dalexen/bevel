@@ -87,7 +87,7 @@ abstract class RecipeBookComponentMixin implements DockedRecipeBook {
 
 	@ModifyReturnValue(method = "getYOrigin", at = @At("RETURN"))
 	private int bevel$placeY(final int y) {
-		return this.bevel$docked ? this.bevel$hotbarTop - 2 - HEIGHT : y;
+		return this.bevel$docked ? this.bevel$hotbarTop - 1 - HEIGHT : y;
 	}
 
 	@Inject(method = "updateTabs", at = @At("TAIL"))

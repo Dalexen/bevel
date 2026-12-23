@@ -277,6 +277,20 @@ for picked in (False, True):
     c.im = c.im.transpose(Image.FLIP_LEFT_RIGHT)
     c.save("creative_tab_right" + suffix, base=OWN)
 
+# Player list and connection bars -------------------------------------------
+c = Canvas(16, 16).rect(0, 0, 15, 15, OUTLINE, 235).rect(1, 1, 14, 14, INK, 225).ring(1, 1, 14, 14, "343845")
+c.rect(1, 1, 14, 1, EDGE).notch().save("player_list", 3, base=OWN)
+for level, colour in enumerate(("E8394A", "F0803C", "F2B632", ACCENT, ACCENT), 1):
+    c = Canvas(10, 8)
+    for i in range(5):
+        lit = i < level
+        c.rect(i * 2, 6 - i, i * 2, 7, colour if lit else "454A59")
+    c.save(f"icon/ping_{level}")
+c = Canvas(10, 8)
+for i in range(5):
+    c.rect(i * 2, 6 - i, i * 2, 7, "454A59")
+c.art(5, 0, ["r...r", ".r.r.", "..r..", ".r.r.", "r...r"], {"r": "E8394A"}).save("icon/ping_unknown")
+
 # The heart on the death screen, in two halves ------------------------------
 HEART = [
     "..ooo...ooo..",

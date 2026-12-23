@@ -4,6 +4,7 @@ package io.github.dalexen.bevel;
 public final class Palette {
 	public static final int OUTLINE = 0xFF0B0C10;
 	public static final int INK = 0xFF14161D;
+	public static final int SHADOW = 0xFF16181F;
 	public static final int WELL = 0xFF1C1E26;
 	public static final int PANEL = 0xFF2D313C;
 	public static final int EDGE = 0xFF565C6E;

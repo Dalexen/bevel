@@ -7,6 +7,7 @@ import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 
 /**
@@ -18,9 +19,10 @@ public final class ContainerSlide {
 	public static final int HOTBAR_HEIGHT = 22;
 	private static final float RISE_MILLIS = 260.0F;
 	private static final float DROP_MILLIS = 140.0F;
-	/** From the bottom of the screen to the top of the armour row, and to the top of the experience bar. */
-	private static final int BARS_HEIGHT = 49;
-	private static final int SHORT_BARS_HEIGHT = 36;
+	/** From the bottom of the screen to the top of the armour row, the health row and the experience bar. */
+	private static final int ARMOUR_TOP = 49;
+	private static final int HEALTH_TOP = 39;
+	private static final int EXPERIENCE_TOP = 36;
 
 	/** How far the container being drawn right now is from its resting place. Zero when none is. */
 	private static int currentX;
@@ -43,6 +45,8 @@ public final class ContainerSlide {
 		int bevel$slideY();
 
 		int bevel$barsLift();
+
+		void bevel$extractFoot(GuiGraphicsExtractor graphics);
 
 		void bevel$extractHotbarSlots(GuiGraphicsExtractor graphics);
 
@@ -113,9 +117,8 @@ public final class ContainerSlide {
 	/** Draws the hotbar and the bars above the shade, in place of the ones the HUD would draw under it. */
 	public static void extractHud(final GuiGraphicsExtractor graphics, final Sliding container) {
 		Minecraft minecraft = Minecraft.getInstance();
-		int barsHeight = minecraft.gameMode.canHurtPlayer() ? BARS_HEIGHT : SHORT_BARS_HEIGHT;
 		barsX = container.bevel$slideX() + container.bevel$panelShift();
-		barsLift = Mth.clamp(Math.max(container.bevel$barsLift(), container.bevel$bookLift()), 0, Math.max(graphics.guiHeight() - barsHeight, 0));
+		barsLift = Mth.clamp(Math.max(container.bevel$barsLift(), container.bevel$bookLift()), 0, Math.max(graphics.guiHeight() - barsTop(minecraft), 0));
 		barsMovedAt = Util.getMillis();
 		drawingHud = true;
 		try {
@@ -123,6 +126,17 @@ public final class ContainerSlide {
 		} finally {
 			drawingHud = false;
 		}
+	}
+
+	/** How high the bars reach when no container lifts them. */
+	private static int barsTop(final Minecraft minecraft) {
+		if (!minecraft.gameMode.canHurtPlayer()) {
+			return EXPERIENCE_TOP;
+		}
+
+		Player player = minecraft.player;
+		boolean secondRow = player.getArmorValue() > 0 || player.getMaxHealth() + player.getAbsorptionAmount() > 20.0F || player.isUnderWater();
+		return secondRow ? ARMOUR_TOP : HEALTH_TOP;
 	}
 
 	/** Whether the hotbar is being drawn as part of a container. */

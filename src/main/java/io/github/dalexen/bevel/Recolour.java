@@ -79,7 +79,8 @@ public final class Recolour {
 	}
 
 	/** False when a resource pack supplies its own inventory, in which case its labels must stay dark. */
-	private static boolean panelsAreDark() {
+	/** False when a resource pack brings its own container textures. */
+	public static boolean panelsAreDark() {
 		if (darkPanels == null) {
 			darkPanels = Minecraft.getInstance()
 				.getResourceManager()

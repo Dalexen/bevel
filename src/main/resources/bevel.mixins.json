@@ -8,6 +8,7 @@
 		"AbstractRecipeBookScreenMixin",
 		"AbstractSelectionListMixin",
 		"AbstractSliderButtonMixin",
+		"BossHealthOverlayAccessor",
 		"ChatComponentMixin",
 		"CreativeModeInventoryScreenMixin",
 		"DeathScreenMixin",
