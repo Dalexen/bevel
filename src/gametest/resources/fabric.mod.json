@@ -1,0 +1,15 @@
+{
+	"schemaVersion": 1,
+	"id": "bevel-test",
+	"version": "1.0.0",
+	"name": "Bevel Tests",
+	"environment": "client",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"io.github.dalexen.bevel.test.BevelGameTest"
+		]
+	},
+	"depends": {
+		"bevel": "*"
+	}
+}

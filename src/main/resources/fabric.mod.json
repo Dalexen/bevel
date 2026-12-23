@@ -1,0 +1,33 @@
+{
+	"schemaVersion": 1,
+	"id": "bevel",
+	"version": "${version}",
+	"name": "Bevel",
+	"description": "A full redesign of the Minecraft interface: dark slate panels, chunky pixel edges and smooth motion.",
+	"authors": [
+		"Dalexen"
+	],
+	"contact": {
+		"homepage": "https://github.com/Dalexen/bevel",
+		"sources": "https://github.com/Dalexen/bevel",
+		"issues": "https://github.com/Dalexen/bevel/issues"
+	},
+	"license": "MIT",
+	"icon": "assets/bevel/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"io.github.dalexen.bevel.Bevel"
+		]
+	},
+	"accessWidener": "bevel.accesswidener",
+	"mixins": [
+		"bevel.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

@@ -1,0 +1,29 @@
+{
+	"required": true,
+	"package": "io.github.dalexen.bevel.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"AbstractButtonMixin",
+		"AbstractContainerScreenMixin",
+		"AbstractSelectionListMixin",
+		"AbstractSliderButtonMixin",
+		"ChatComponentMixin",
+		"GuiGraphicsExtractorMixin",
+		"HudMixin",
+		"LevelLoadingScreenMixin",
+		"LoadingOverlayMixin",
+		"MenuTabButtonMixin",
+		"OptionsMixin",
+		"PauseScreenMixin",
+		"PlayerTabOverlayMixin",
+		"ScreenMixin",
+		"SpriteContentsAccessor",
+		"SpriteLoaderMixin",
+		"TextureContentsMixin",
+		"TitleScreenMixin",
+		"ToastMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
