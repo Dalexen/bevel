@@ -37,6 +37,7 @@ abstract class RecipeBookTabButtonMixin extends ImageButton {
 		super(x, y, width, height, sprites, onPress);
 	}
 
+	/** Only for tabs with the size that a docked book gives them. Others are drawn by the game. */
 	@Inject(method = "extractContents", at = @At("HEAD"), cancellable = true)
 	private void bevel$extractTopTab(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a, final CallbackInfo ci) {
 		if (this.getWidth() != DockedRecipeBook.TAB_WIDTH) {

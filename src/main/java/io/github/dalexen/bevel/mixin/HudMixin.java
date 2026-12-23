@@ -23,6 +23,10 @@ abstract class HudMixin {
 	@Unique
 	private long bevel$lastFrame;
 
+	/**
+	 * Moves the selector part of the way each frame. The time since the last frame decides how far, so the speed is
+	 * the same at any frame rate.
+	 */
 	@ModifyArg(
 		method = "extractItemHotbar",
 		at = @At(
@@ -46,6 +50,7 @@ abstract class HudMixin {
 		return Math.round(this.bevel$selectorX);
 	}
 
+	/** Leaves the hotbar out of the HUD while an open container draws it. */
 	@Inject(method = "extractHotbarAndDecorations", at = @At("HEAD"), cancellable = true)
 	private void bevel$leaveHotbarToContainer(final GuiGraphicsExtractor graphics, final DeltaTracker deltaTracker, final CallbackInfo ci) {
 		if (ContainerSlide.hidesHudHotbar()) {
@@ -63,11 +68,13 @@ abstract class HudMixin {
 		graphics.pose().translate(ContainerSlide.barsX(), -ContainerSlide.barsLift());
 	}
 
+	/** Ends what {@link #bevel$liftBars} started. */
 	@Inject(method = "extractHotbarAndDecorations", at = @At("TAIL"))
 	private void bevel$dropBars(final GuiGraphicsExtractor graphics, final DeltaTracker deltaTracker, final CallbackInfo ci) {
 		graphics.pose().popMatrix();
 	}
 
+	/** The name of the held item would be in front of the panel. */
 	@Inject(method = "extractSelectedItemName", at = @At("HEAD"), cancellable = true)
 	private void bevel$hideItemName(final GuiGraphicsExtractor graphics, final CallbackInfo ci) {
 		if (ContainerSlide.drawingHud()) {

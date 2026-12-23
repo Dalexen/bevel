@@ -51,6 +51,7 @@ abstract class AbstractRecipeBookScreenMixin<T extends RecipeBookMenu> extends A
 		return this.bevel$merged() ? DockedRecipeBook.MIN_SCREEN_WIDTH : width;
 	}
 
+	/** Tells the recipe book where the hotbar is before it places itself. */
 	@Inject(
 		method = "init",
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/recipebook/RecipeBookComponent;init(IILnet/minecraft/client/Minecraft;Z)V")
@@ -87,6 +88,7 @@ abstract class AbstractRecipeBookScreenMixin<T extends RecipeBookMenu> extends A
 		((DockedRecipeBook)this.recipeBookComponent).bevel$setOpenness(this.bevel$openness(), this.leftPos);
 	}
 
+	/** How far out the book is, slowing down towards the end. */
 	@Unique
 	private float bevel$openness() {
 		float left = 1.0F - this.bevel$bookProgress;

@@ -72,6 +72,7 @@ abstract class CreativeModeInventoryScreenMixin
 		return true;
 	}
 
+	/** Draws the slot of the bin in its new place, copied from where the texture has it. */
 	@Inject(
 		method = "extractBackground",
 		at = @At(
@@ -103,6 +104,7 @@ abstract class CreativeModeInventoryScreenMixin
 		return this.bevel$merged() ? 89 : height;
 	}
 
+	/** Centres the name of the tab, except where the search field is next to it. */
 	@ModifyArg(
 		method = "extractLabels",
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)V"),
@@ -112,6 +114,7 @@ abstract class CreativeModeInventoryScreenMixin
 		return selectedTab.getType() == CreativeModeTab.Type.SEARCH ? x : (this.imageWidth - this.font.width(selectedTab.getDisplayName())) / 2;
 	}
 
+	/** The game remembers the answer in a field as well, so both are set. */
 	@ModifyReturnValue(method = "hasClickedOutside", at = @At("RETURN"))
 	private boolean bevel$hotbarIsInside(final boolean outside, final double x, final double y, final int left, final int top) {
 		if (this.bevel$merged()) {
@@ -122,11 +125,13 @@ abstract class CreativeModeInventoryScreenMixin
 		return outside;
 	}
 
+	/** Whether a tab is one of those that moved to the sides. */
 	@Unique
 	private boolean bevel$onSide(final CreativeModeTab tab) {
 		return this.bevel$merged() && tab.row() == CreativeModeTab.Row.BOTTOM;
 	}
 
+	/** The left of a side tab, measured from the left of the panel. */
 	@Unique
 	private int bevel$sideTabX(final CreativeModeTab tab) {
 		return tab.isAlignedRight() ? this.imageWidth - BEVEL$TAB_OVERLAP : BEVEL$TAB_OVERLAP - BEVEL$TAB_WIDTH;
@@ -138,6 +143,7 @@ abstract class CreativeModeInventoryScreenMixin
 		return tab.isAlignedRight() ? 85 - (6 - tab.column()) * BEVEL$TAB_STEP : 1 + tab.column() * BEVEL$TAB_STEP;
 	}
 
+	/** Whether a point, measured from the panel, is on the visible part of a side tab. */
 	@Unique
 	private boolean bevel$overSideTab(final CreativeModeTab tab, final double x, final double y) {
 		int left = this.bevel$sideTabX(tab) + (tab.isAlignedRight() ? BEVEL$TAB_OVERLAP : 0);
@@ -145,6 +151,7 @@ abstract class CreativeModeInventoryScreenMixin
 		return x >= left && x < left + BEVEL$TAB_WIDTH - BEVEL$TAB_OVERLAP && y >= top && y < top + BEVEL$TAB_STEP;
 	}
 
+	/** Makes side tabs clickable where they are now. */
 	@Inject(method = "checkTabClicked", at = @At("HEAD"), cancellable = true)
 	private void bevel$clickSideTab(final CreativeModeTab tab, final double x, final double y, final CallbackInfoReturnable<Boolean> cir) {
 		if (this.bevel$onSide(tab)) {
@@ -152,6 +159,7 @@ abstract class CreativeModeInventoryScreenMixin
 		}
 	}
 
+	/** Shows the name of the side tab under the pointer. */
 	@Inject(method = "checkTabHovering", at = @At("HEAD"), cancellable = true)
 	private void bevel$hoverSideTab(
 		final GuiGraphicsExtractor graphics, final CreativeModeTab tab, final int x, final int y, final CallbackInfoReturnable<Boolean> cir
@@ -166,6 +174,7 @@ abstract class CreativeModeInventoryScreenMixin
 		}
 	}
 
+	/** Draws a side tab with its icon. The panel is drawn later and covers the end that reaches under it. */
 	@Inject(method = "extractTabButton", at = @At("HEAD"), cancellable = true)
 	private void bevel$extractSideTab(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final CreativeModeTab tab, final CallbackInfo ci) {
 		if (!this.bevel$onSide(tab)) {

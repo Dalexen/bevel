@@ -66,6 +66,7 @@ abstract class DeathScreenMixin extends Screen {
 		super(title);
 	}
 
+	/** The top of the band. Together with the buttons it is in the middle of the screen. */
 	@Unique
 	private int bevel$top() {
 		return (this.height - BEVEL$HEIGHT) / 2;
@@ -78,6 +79,7 @@ abstract class DeathScreenMixin extends Screen {
 		return 1.0F - left * left * left;
 	}
 
+	/** Puts the buttons side by side below the band. */
 	@Inject(method = "init", at = @At("TAIL"))
 	private void bevel$placeButtons(final CallbackInfo ci) {
 		int x = this.width / 2 - BEVEL$BUTTON_WIDTH - 4;
@@ -87,16 +89,19 @@ abstract class DeathScreenMixin extends Screen {
 		}
 	}
 
+	/** The colour at the top of the screen. */
 	@ModifyConstant(method = "extractDeathBackground", constant = @Constant(intValue = 1615855616))
 	private static int bevel$topShade(final int color) {
 		return 0x7030080F;
 	}
 
+	/** The colour at the bottom of the screen. */
 	@ModifyConstant(method = "extractDeathBackground", constant = @Constant(intValue = -1602211792))
 	private static int bevel$bottomShade(final int color) {
 		return 0xD0160509;
 	}
 
+	/** Draws the band as it opens from the middle, and the heart as it breaks. */
 	@Inject(method = "extractBackground", at = @At("TAIL"))
 	private void bevel$extractBand(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a, final CallbackInfo ci) {
 		int middle = this.width / 2;
@@ -137,6 +142,7 @@ abstract class DeathScreenMixin extends Screen {
 		output.defaultParameters(parameters);
 	}
 
+	/** Fades a line of text in after a delay. */
 	@Unique
 	private ActiveTextCollector.Parameters bevel$fade(final ActiveTextCollector.Parameters parameters, final int delay) {
 		return new ActiveTextCollector.Parameters(parameters.pose(), Math.max(this.bevel$progress(delay, 400), 0.05F), parameters.scissor());

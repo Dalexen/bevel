@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bevel: a redesigned interface for Minecraft 26.3</title>
+<meta name="description" content="A free Fabric mod that redesigns the whole Minecraft 26.3 interface. Menus grow out of your hotbar, settings are easy to scan, and resource packs still work.">
+<link rel="canonical" href="https://bevel.noahwilliams.cc/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bevel for Minecraft 26.3">
+<meta property="og:description" content="Still blocky. Newly sharp. A free Fabric mod that redesigns the whole interface.">
+<meta property="og:url" content="https://bevel.noahwilliams.cc/">
+<meta property="og:image" content="https://bevel.noahwilliams.cc/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14161d">
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#menus">Skip to content</a>
+
+<header class="hero" id="top">
+  <img class="scene" src="img/scene.webp" width="860" height="720" alt="" fetchpriority="high">
+  <div class="dock">
+    <h1 aria-label="Bevel"><img src="img/wordmark.png" width="290" height="70" alt=""></h1>
+    <p class="splash" aria-hidden="true">Now with readable splashes!</p>
+    <p class="lead">Minecraft's whole interface, redesigned. Still blocky, still the font you know, now in dark slate with menus that grow out of your hotbar.</p>
+    <a class="button primary" href="https://github.com/Dalexen/bevel/releases/latest">Download for 26.3</a>
+    <a class="button" href="https://github.com/Dalexen/bevel">View the code on GitHub</a>
+    <p class="fine">Free and open source. Needs Fabric. Works on any server.</p>
+  </div>
+</header>
+
+<main>
+  <section id="menus">
+    <div class="words">
+      <h2>One piece with your hotbar</h2>
+      <p>Open a chest and it rises from the hotbar, exactly as wide, with every column lined up. The hotbar never moves, because it is the bottom row. Health, hunger and experience ride up on top.</p>
+      <p>Crafting tables, anvils, looms, furnaces and the rest all work the same way.</p>
+    </div>
+    <img src="img/chest.webp" width="1280" height="720" loading="lazy" alt="A chest open above the hotbar, both the same width, with health, hunger and experience on top.">
+    <div class="pair">
+      <figure><img src="img/recipe_book.webp" width="1280" height="720" loading="lazy" alt="The inventory with the recipe book open on its left."><figcaption>The recipe book slides out from behind the inventory.</figcaption></figure>
+      <figure><img src="img/creative.webp" width="1280" height="720" loading="lazy" alt="The creative inventory with tabs on the top and on both sides."><figcaption>Creative tabs sit on the top and sides, clear of the hotbar.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="settings">
+    <div class="words">
+      <h2>Settings you can scan</h2>
+      <p>Every setting has its own line, with the name on the left and the value on the right. On and off are switches. A rail on the left takes you from Video to Controls without going back first.</p>
+    </div>
+    <img src="img/settings.webp" width="1280" height="720" loading="lazy" alt="Video settings with a rail of categories on the left and rows with switches and sliders on the right.">
+    <div class="pair">
+      <figure><img src="img/options.webp" width="1280" height="720" loading="lazy" alt="The main options screen with two columns of tiles with icons."><figcaption>The main screen is a grid of tiles with icons.</figcaption></figure>
+      <figure><img src="img/sounds.webp" width="1280" height="720" loading="lazy" alt="Sound settings with a slim slider for each kind of sound."><figcaption>Slim sliders, with the number always in the same place.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="screens">
+    <div class="words">
+      <h2>Every other screen too</h2>
+      <p>The title screen and pause menu dock on the left, so the world stays in view. The player list has room for names, and dying looks a little more dramatic.</p>
+    </div>
+    <div class="pair">
+      <figure><img src="img/title.webp" width="1280" height="720" loading="lazy" alt="The title screen with its menu docked on the left."><figcaption>Title screen</figcaption></figure>
+      <figure><img src="img/pause.webp" width="1280" height="720" loading="lazy" alt="The pause menu docked on the left, with the world beside it."><figcaption>Pause menu</figcaption></figure>
+      <figure><img src="img/player_list.webp" width="1280" height="720" loading="lazy" alt="The player list with eight players, their connection, and your own row in green."><figcaption>Player list</figcaption></figure>
+      <figure><img src="img/death.webp" width="1280" height="720" loading="lazy" alt="The death screen with a broken heart and a large title."><figcaption>Death screen</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="packs">
+    <div class="words">
+      <h2>Your resource packs come first</h2>
+      <p>If a pack draws its own chest, button or splash text, you see the pack's version. Bevel leaves its size and slots alone, and fits the text to the pack's font.</p>
+      <p>Pack makers can restyle Bevel as well. The <a href="https://github.com/Dalexen/bevel/blob/main/docs/RESOURCE_PACKS.md">resource pack guide</a> lists every texture.</p>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="words">
+      <h2>Install</h2>
+      <ol>
+        <li>Install <a href="https://fabricmc.net/use/">Fabric Loader</a> 0.20.1 or newer for Minecraft 26.3.</li>
+        <li>Put <a href="https://modrinth.com/mod/fabric-api">Fabric API</a> for 26.3 in your <code>mods</code> folder.</li>
+        <li>Put the <a href="https://github.com/Dalexen/bevel/releases/latest">Bevel jar</a> in the same folder and start the game.</li>
+      </ol>
+      <p>To go back to the normal interface, take the jar out again.</p>
+      <a class="button primary" href="https://github.com/Dalexen/bevel/releases/latest">Download for 26.3</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Bevel is open source under the <a href="https://github.com/Dalexen/bevel/blob/main/LICENSE">MIT license</a>. Found a problem? <a href="https://github.com/Dalexen/bevel/issues">Report it on GitHub</a>.</p>
+  <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+</footer>
+
+<nav class="hotbar" aria-label="Sections">
+  <span class="selector" aria-hidden="true"></span>
+  <a href="#top"><img src="img/i_home.png" alt=""><span>Top</span></a>
+  <a href="#menus"><img src="img/i_menus.png" alt=""><span>Menus</span></a>
+  <a href="#settings"><img src="img/i_settings.png" alt=""><span>Settings</span></a>
+  <a href="#screens"><img src="img/i_screens.png" alt=""><span>Screens</span></a>
+  <a href="#packs"><img src="img/i_packs.png" alt=""><span>Packs</span></a>
+  <a href="#install"><img src="img/i_install.png" alt=""><span>Install</span></a>
+</nav>
+<script src="hotbar.js" defer></script>
+</body>
+</html>

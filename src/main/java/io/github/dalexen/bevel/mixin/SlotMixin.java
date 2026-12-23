@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+/** Remembers where each slot belongs, because Bevel changes the position that the game uses. */
 @Mixin(Slot.class)
 abstract class SlotMixin implements HomeSlot {
 	@Unique
@@ -16,6 +17,7 @@ abstract class SlotMixin implements HomeSlot {
 	@Unique
 	private int bevel$homeY;
 
+	/** Runs once, when the menu creates the slot. */
 	@Inject(method = "<init>", at = @At("RETURN"))
 	private void bevel$rememberHome(final Container container, final int slot, final int x, final int y, final CallbackInfo ci) {
 		this.bevel$homeX = x;

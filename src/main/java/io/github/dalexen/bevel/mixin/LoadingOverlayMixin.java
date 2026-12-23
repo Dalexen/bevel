@@ -13,21 +13,25 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+/** Restyles the screen that is shown while the game or its resource packs load. */
 @Mixin(LoadingOverlay.class)
 abstract class LoadingOverlayMixin {
 	@Shadow
 	private float currentProgress;
 
+	/** Replaces the red or black background. */
 	@Redirect(method = "extractRenderState", at = @At(value = "INVOKE", target = "Ljava/util/function/IntSupplier;getAsInt()I"))
 	private int bevel$background(final IntSupplier brandBackground) {
 		return Palette.INK;
 	}
 
+	/** This screen shows for as long as resource packs are changing, so what is known about them is dropped here. */
 	@Inject(method = "extractRenderState", at = @At("RETURN"))
 	private void bevel$forgetPanels(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a, final CallbackInfo ci) {
 		Recolour.forgetPanels();
 	}
 
+	/** Draws a slim bar instead of an outlined one. */
 	@Inject(method = "extractProgressBar", at = @At("HEAD"), cancellable = true)
 	private void bevel$progressBar(
 		final GuiGraphicsExtractor graphics, final int x0, final int y0, final int x1, final int y1, final float fade, final CallbackInfo ci

@@ -2,6 +2,7 @@ package io.github.dalexen.bevel.mixin;
 
 import io.github.dalexen.bevel.ContainerSlide;
 import io.github.dalexen.bevel.Palette;
+import io.github.dalexen.bevel.SettingsRail;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import org.spongepowered.asm.mixin.Mixin;
@@ -20,6 +21,7 @@ abstract class ScreenMixin {
 	@Unique
 	private boolean bevel$clipped;
 
+	/** Moves everything the screen draws from here on by how far it still has to go. */
 	@Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At("HEAD"))
 	private void bevel$startSlide(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a, final CallbackInfo ci) {
 		if (this instanceof ContainerSlide.Sliding container) {
@@ -39,6 +41,7 @@ abstract class ScreenMixin {
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V")
 	)
 	private void bevel$extractHotbar(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a, final CallbackInfo ci) {
+		ContainerSlide.setPainting(null);
 		this.bevel$unclip(graphics);
 		if (this instanceof ContainerSlide.Sliding container && container.bevel$merged()) {
 			this.bevel$leavePose(graphics);
@@ -53,11 +56,13 @@ abstract class ScreenMixin {
 		}
 	}
 
+	/** Tooltips are drawn next, and those follow the pointer rather than the screen. */
 	@Inject(
 		method = "extractRenderStateWithTooltipAndSubtitles",
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;extractDeferredElements(IIF)V")
 	)
 	private void bevel$endSlide(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a, final CallbackInfo ci) {
+		ContainerSlide.setPainting(null);
 		this.bevel$unclip(graphics);
 		graphics.pose().popMatrix();
 		ContainerSlide.setCurrent(0, 0);
@@ -74,17 +79,21 @@ abstract class ScreenMixin {
 	private void bevel$releaseShade(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a, final CallbackInfo ci) {
 		if (this instanceof ContainerSlide.Sliding container && container.bevel$merged()) {
 			this.bevel$clip(graphics, ContainerSlide.hotbarTop() - 1);
+			ContainerSlide.setPainting(container);
 		}
 
 		graphics.pose().popMatrix();
+		SettingsRail.extract(graphics, (Screen)(Object)this);
 	}
 
+	/** Goes back to where things are at rest, for what does not move with the container. */
 	@Unique
 	private void bevel$leavePose(final GuiGraphicsExtractor graphics) {
 		graphics.pose().pushMatrix();
 		graphics.pose().translate(-ContainerSlide.currentX(), -ContainerSlide.currentY());
 	}
 
+	/** Cuts off everything drawn below a height, until {@link #bevel$unclip}. */
 	@Unique
 	private void bevel$clip(final GuiGraphicsExtractor graphics, final int bottom) {
 		if (!this.bevel$clipped) {
@@ -93,6 +102,7 @@ abstract class ScreenMixin {
 		}
 	}
 
+	/** Ends the clipping, if there is any. */
 	@Unique
 	private void bevel$unclip(final GuiGraphicsExtractor graphics) {
 		if (this.bevel$clipped) {
@@ -111,6 +121,7 @@ abstract class ScreenMixin {
 		return ContainerSlide.screenWidth();
 	}
 
+	/** See {@link #bevel$shadeWidth}. */
 	@ModifyArg(
 		method = "extractTransparentBackground",
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fillGradient(IIIIII)V"),
@@ -120,11 +131,13 @@ abstract class ScreenMixin {
 		return ContainerSlide.screenHeight();
 	}
 
+	/** The colour at the top of the shade. */
 	@ModifyConstant(method = "extractTransparentBackground", constant = @Constant(intValue = -1072689136))
 	private int bevel$topShade(final int color) {
 		return Palette.alpha(Palette.OUTLINE, 0x78);
 	}
 
+	/** The colour at the bottom of the shade. */
 	@ModifyConstant(method = "extractTransparentBackground", constant = @Constant(intValue = -804253680))
 	private int bevel$bottomShade(final int color) {
 		return Palette.alpha(Palette.OUTLINE, 0xC0);

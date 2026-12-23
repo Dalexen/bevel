@@ -9,8 +9,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+/** Has {@link Recolour} look at every texture that is loaded on its own, such as container backgrounds. */
 @Mixin(TextureContents.class)
 abstract class TextureContentsMixin {
+	/** Repaints the image before it goes to the graphics card. */
 	@Inject(method = "load", at = @At("RETURN"))
 	private static void bevel$recolour(
 		final ResourceManager resourceManager, final Identifier location, final CallbackInfoReturnable<TextureContents> cir

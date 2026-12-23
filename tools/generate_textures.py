@@ -291,6 +291,39 @@ for i in range(5):
     c.rect(i * 2, 6 - i, i * 2, 7, "454A59")
 c.art(5, 0, ["r...r", ".r.r.", "..r..", ".r.r.", "r...r"], {"r": "E8394A"}).save("icon/ping_unknown")
 
+# Settings ------------------------------------------------------------------
+ROWS = {"row": ("262A34", "343845", OUTLINE), "row_highlighted": ("2B3A38", "3F6B57", ACCENT_DARK), "row_disabled": ("1C1E26", "23262F", OUTLINE)}
+for name, (body, top, outline) in ROWS.items():
+    c = Canvas(32, 20).rect(0, 0, 31, 19, outline).rect(1, 1, 30, 18, body).rect(1, 1, 30, 1, top).notch()
+    c.save(f"settings/{name}", 3, base=OWN)
+for name, track, knob_x in (("on", ACCENT_DARK, 10), ("off", "14161D", 0)):
+    c = Canvas(20, 10).rect(0, 0, 19, 9, ACCENT if name == "on" else EDGE).rect(1, 1, 18, 8, track).notch()
+    c.rect(knob_x, 0, knob_x + 9, 9, OUTLINE).rect(knob_x + 1, 1, knob_x + 8, 8, LIGHT if name == "on" else MUTED)
+    c.rect(knob_x + 1, 7, knob_x + 8, 8, MUTED if name == "on" else "6B7183").notch().save(f"settings/switch_{name}", base=OWN)
+for name, body, low in (("knob", LIGHT, MUTED), ("knob_highlighted", ACCENT_LIGHT, ACCENT)):
+    Canvas(5, 7).rect(0, 0, 4, 6, OUTLINE).rect(1, 1, 3, 5, body).rect(1, 5, 3, 5, low).save(f"settings/{name}", base=OWN)
+Canvas(5, 7).art(0, 0, ["..m..", ".mmm.", ".....", ".....", ".....", ".mmm.", "..m.."], {"m": MUTED}).save("settings/cycle", base=OWN)
+Canvas(5, 7).art(0, 0, [".m...", ".mm..", "..mm.", "...m.", "..mm.", ".mm..", ".m..."], {"m": MUTED}).save("settings/open", base=OWN)
+
+# One 12 pixel icon per category: w is light, m is grey, g is green, d is dark.
+ICONS = {
+    "online": ["............", "....wwww....", "..wwmggmww..", "..wggggmmw..", ".wmgggmmmmw.", ".wmmggmmggw.", ".wmmmgmgggw.", ".wmmmmmmggw.", "..wmggmmmw..", "..wwmggmww..", "....wwww....", "............"],
+    "skin": ["....wwww....", "....wwww....", "....mwwm....", "....wwww....", "..gggggggg..", "..gggggggg..", "..w.gggg.w..", "..w.gggg.w..", "....mmmm....", "....m..m....", "....m..m....", "....m..m...."],
+    "sounds": ["............", ".....w...g..", "....ww....g.", "...www.g..g.", ".wwwww..g.g.", ".wwwww..g.g.", ".wmmmm..g.g.", ".wmmmm..g.g.", "...mmm.g..g.", "....mm....g.", ".....m...g..", "............"],
+    "video": ["............", "wwwwwwwwwwww", "wddddddddddw", "wdddddddgddw", "wddddddgggdw", "wddgddgggggw", "wdggggggggdw", "wgggggggggdw", "wwwwwwwwwwww", ".....mm.....", "...mmmmmm...", "............"],
+    "controls": ["............", "............", "..www..www..", ".wwwwwwwwww.", ".wwdwwwwgww.", "wwdddwwgwgww", "wwwdwwwwgwww", "wwwwwwwwwwww", "wwwm....mwww", ".wm......mw.", "............", "............"],
+    "language": ["............", ".wwwwwww....", ".wdddddw....", ".wddwddw....", ".wdwdwdwgggg", ".wdwwwdwgddg", ".wdwdwdwgdgg", ".wwwwwwwgddg", "...w.gdgdgdg", "..w..ggggggg", ".........g..", "..........g."],
+    "chat": ["............", ".wwwwwwwwww.", "wwwwwwwwwwww", "wwggggggggww", "wwwwwwwwwwww", "wwgggggwwwww", "wwwwwwwwwwww", ".wwwwwwwwww.", "...www......", "...ww.......", "...w........", "............"],
+    "packs": ["............", ".....ww.....", "...wwwwww...", ".wwwwwwwwww.", "...wwwwww...", ".m...ww...m.", ".mmm....mmm.", "...mmmmmm...", ".g...mm...g.", ".ggg....ggg.", "...gggggg...", ".....gg....."],
+    "accessibility": ["....wwww....", "..wwddddww..", ".wdddggdddw.", ".wdddggdddw.", "wdggddddggdw", "wddggggggddw", "wddddggddddw", "wddddggddddw", ".wddgddgddw.", ".wdggddggdw.", "..wwddddww..", "....wwww...."],
+    "telemetry": ["............", ".........gg.", ".........gg.", ".........gg.", ".....ww..gg.", ".....ww..gg.", ".....ww..gg.", ".mm..ww..gg.", ".mm..ww..gg.", ".mm..ww..gg.", "............", "mmmmmmmmmmmm"],
+    "credits": [".....ww.....", ".....ww.....", "....wwww....", "....wwww....", "wwwwwwwwwwww", ".wwwwwwwwww.", "..wwwwwwww..", "...wwwwww...", "...wwwwww...", "..wwwmmwww..", "..wmm..mmw..", ".mm......mm."],
+    "other": ["............", ".....ww.....", ".ww.wwww.ww.", ".wwwwwwwwww.", "..www..www..", ".wwd....dww.", ".www....www.", "..www..www..", ".wwwwwwwwww.", ".mm.wwww.mm.", ".....mm.....", "............"],
+}
+for name, rows in ICONS.items():
+    assert len(rows) == 12 and all(len(row) == 12 for row in rows), name
+    Canvas(12, 12).art(0, 0, rows, {"w": LIGHT, "m": MUTED, "g": ACCENT, "d": WELL}).save(f"settings/icon/{name}", base=OWN)
+
 # The heart on the death screen, in two halves ------------------------------
 HEART = [
     "..ooo...ooo..",

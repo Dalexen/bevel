@@ -20,6 +20,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+/** Docks the pause menu in the {@link Sidebar} and removes the player reporting button. */
 @Mixin(PauseScreen.class)
 abstract class PauseScreenMixin extends Screen implements SidebarScreen {
 	@Unique
@@ -71,16 +72,19 @@ abstract class PauseScreenMixin extends Screen implements SidebarScreen {
 		}
 	}
 
+	/** The buttons slide in together with the panel. */
 	@Inject(method = "extractRenderState", at = @At("HEAD"))
 	private void bevel$openSidebar(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a, final CallbackInfo ci) {
 		this.bevel$pushSlide(graphics);
 	}
 
+	/** Ends what {@link #bevel$openSidebar} started. */
 	@Inject(method = "extractRenderState", at = @At("RETURN"))
 	private void bevel$closeSidebar(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a, final CallbackInfo ci) {
 		graphics.pose().popMatrix();
 	}
 
+	/** Moves everything drawn next along with the panel. */
 	@Unique
 	private void bevel$pushSlide(final GuiGraphicsExtractor graphics) {
 		graphics.pose().pushMatrix();

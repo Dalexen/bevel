@@ -5,7 +5,7 @@ public interface DockedRecipeBook {
 	/** The narrowest screen, in GUI pixels, that fits the book beside the panel. */
 	int MIN_SCREEN_WIDTH = 330;
 	int WIDTH = 147;
-	/** Between the book and the panel. The hotbar and the bars are this much wider than the panel. */
+	/** Between the book and where the game thinks the panel starts. The widened panel takes up all but one pixel of it. */
 	int GAP = 4;
 	int HEIGHT = 166;
 	int TAB_WIDTH = 26;

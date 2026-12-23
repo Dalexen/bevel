@@ -8,8 +8,10 @@ import net.minecraft.client.renderer.texture.atlas.SpriteResourceLoader;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
+/** Has {@link Recolour} look at every sprite while an atlas is put together. */
 @Mixin(SpriteLoader.class)
 abstract class SpriteLoaderMixin {
+	/** Wraps the loader, because only here is it still known which pack a sprite came from. */
 	@ModifyExpressionValue(
 		method = "loadAndStitch",
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/texture/atlas/SpriteResourceLoader;create(Ljava/util/Set;)Lnet/minecraft/client/renderer/texture/atlas/SpriteResourceLoader;")

@@ -1,9 +1,12 @@
 package io.github.dalexen.bevel;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.Resource;
 
 /**
  * Repaints the game's own light grey panels as dark slate while they load, so Bevel never has to ship a copy of
@@ -23,8 +26,11 @@ public final class Recolour {
 	private static final int[] HIGHLIGHT = ramp(0x00, 0x0B1712, 0x80, 0x1F5239, 0xA0, 0x2B7350, 0xFF, 0x8CF5B4);
 	private static final int SLOT_ICON = 0x4E5466;
 
-	/** Null until it is looked up again after a resource reload. */
-	private static Boolean darkPanels;
+	private static final Identifier BUTTON = Identifier.withDefaultNamespace("textures/gui/sprites/widget/button.png");
+	private static final Identifier SLIDER = Identifier.withDefaultNamespace("textures/gui/sprites/widget/slider.png");
+
+	/** The id of the pack each texture came from. Emptied on every resource reload. */
+	private static final Map<Identifier, String> SOURCES = new ConcurrentHashMap<>();
 
 	private Recolour() {
 	}
@@ -79,28 +85,44 @@ public final class Recolour {
 	}
 
 	/** False when a resource pack supplies its own inventory, in which case its labels must stay dark. */
-	/** False when a resource pack brings its own container textures. */
 	public static boolean panelsAreDark() {
-		if (darkPanels == null) {
-			darkPanels = Minecraft.getInstance()
-				.getResourceManager()
-				.getResource(INVENTORY)
-				.map(resource -> ownedByGameOrMod(resource.sourcePackId()))
-				.orElse(false);
-		}
+		return isRepainted(INVENTORY);
+	}
 
-		return darkPanels;
+	/**
+	 * Whether a container background is the game's own, repainted by Bevel. Only those are widened and get their slots
+	 * moved apart, because the layout of a resource pack's artwork is not Bevel's to change.
+	 */
+	public static boolean isRepainted(final Identifier texture) {
+		return ownedByGameOrMod(sourceOf(texture));
+	}
+
+	/**
+	 * Whether buttons and sliders have Bevel's look. When a resource pack replaces either one, the settings screens keep
+	 * their new layout but draw the pack's widgets.
+	 */
+	public static boolean hasOwnWidgets() {
+		return sourceOf(BUTTON).equals(Bevel.ID) && sourceOf(SLIDER).equals(Bevel.ID);
+	}
+
+	/** The id of the pack a texture is loaded from, or an empty string if there is no such texture. */
+	private static String sourceOf(final Identifier texture) {
+		return SOURCES.computeIfAbsent(
+			texture, id -> Minecraft.getInstance().getResourceManager().getResource(id).map(Resource::sourcePackId).orElse("")
+		);
 	}
 
 	/** Called while resources reload, because the player may have switched resource packs. */
 	public static void forgetPanels() {
-		darkPanels = null;
+		SOURCES.clear();
 	}
 
+	/** Whether a texture is one that Bevel should repaint: from the game or another mod, not from a resource pack. */
 	private static boolean ownedByGameOrMod(final String pack) {
 		return pack.equals("vanilla") || !pack.equals(Bevel.ID) && FabricLoader.getInstance().isModLoaded(pack);
 	}
 
+	/** Picks out the vanilla sprites that sit on panels, leaving alone those that have colours of their own. */
 	private static boolean isPanelSprite(final String path) {
 		if (path.startsWith("container/")) {
 			return !path.startsWith("container/bundle/")
@@ -138,6 +160,7 @@ public final class Recolour {
 		return panel * 5 > opaque * 2;
 	}
 
+	/** Repaints every visible pixel of an image. The flags say which kinds of colour to expect in it. */
 	private static void repaint(
 		final NativeImage image, final boolean parchment, final boolean progress, final boolean slotIcon, final boolean highlighted
 	) {
@@ -152,6 +175,10 @@ public final class Recolour {
 		}
 	}
 
+	/**
+	 * Finds the new colour of a single pixel. Greys always change, other colours only if the image is known to use
+	 * them.
+	 */
 	private static int repaint(final int rgb, final boolean parchment, final boolean progress, final boolean slotIcon, final boolean highlighted) {
 		if (slotIcon) {
 			return SLOT_ICON;
@@ -170,6 +197,7 @@ public final class Recolour {
 		}
 	}
 
+	/** Turns pairs of a grey level and a colour into a table of all 256 levels, blending between the pairs. */
 	private static int[] ramp(final int... stops) {
 		int[] ramp = new int[256];
 		for (int i = 0; i + 3 < stops.length; i += 2) {

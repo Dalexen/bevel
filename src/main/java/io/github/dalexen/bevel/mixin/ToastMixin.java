@@ -10,11 +10,13 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 /** These two toasts have dark text, because vanilla draws them on a light background. */
 @Mixin({RecipeToast.class, TutorialToast.class})
 abstract class ToastMixin {
+	/** The first line. */
 	@ModifyConstant(method = "*", constant = @Constant(intValue = -11534256))
 	private int bevel$title(final int color) {
 		return Palette.ACCENT;
 	}
 
+	/** The second line. */
 	@ModifyConstant(method = "*", constant = @Constant(intValue = -16777216))
 	private int bevel$body(final int color) {
 		return Palette.LIGHT;

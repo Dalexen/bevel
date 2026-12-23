@@ -26,11 +26,13 @@ public final class Sidebar {
 	private Sidebar() {
 	}
 
+	/** The width of the panel: two fifths of the screen, within limits that suit the logo and the buttons. */
 	public static int width(final Screen screen) {
 		return Math.min(Mth.clamp((int)(screen.width * 0.4F), 172, 204), screen.width);
 	}
 
-	private static int contentWidth(final Screen screen) {
+	/** The width between the paddings, which is how wide the buttons are. */
+	public static int contentWidth(final Screen screen) {
 		return width(screen) - PADDING * 2;
 	}
 
@@ -45,6 +47,7 @@ public final class Sidebar {
 		return -width(screen) * left * left * left;
 	}
 
+	/** Draws the panel with its accent line and a soft shadow on the side of the world. */
 	public static void extractPanel(final GuiGraphicsExtractor graphics, final Screen screen) {
 		int right = width(screen);
 		int height = screen.height;
@@ -114,6 +117,7 @@ public final class Sidebar {
 		return top;
 	}
 
+	/** Draws the line between the buttons and the dock, if there is a dock. */
 	public static void extractDockLine(final GuiGraphicsExtractor graphics, final Screen screen, final Layout layout) {
 		if (layout.hasDock()) {
 			int y = layout.dockTop() - DOCK_MARGIN + 2;
@@ -141,6 +145,7 @@ public final class Sidebar {
 		}
 	}
 
+	/** Spreads a row over the full width. Icons keep their size and buttons share what is left. */
 	private static void placeRow(final List<AbstractWidget> row, final int y, final int width) {
 		int icons = (int)row.stream().filter(Sidebar::isIcon).count();
 		int wide = row.size() - icons;
@@ -159,10 +164,12 @@ public final class Sidebar {
 		}
 	}
 
+	/** Whether a widget is one of the small square buttons. */
 	private static boolean isIcon(final AbstractWidget widget) {
 		return widget.getWidth() <= ICON_SIZE;
 	}
 
+	/** The height of the tallest widget in a row. */
 	private static int rowHeight(final List<AbstractWidget> row) {
 		return row.stream().mapToInt(AbstractWidget::getHeight).max().orElse(0);
 	}

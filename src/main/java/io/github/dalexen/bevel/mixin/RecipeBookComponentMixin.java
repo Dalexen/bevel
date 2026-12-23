@@ -71,6 +71,7 @@ abstract class RecipeBookComponentMixin implements DockedRecipeBook {
 		this.bevel$panelLeft = panelLeft;
 	}
 
+	/** Where the panel goes: beside the book, or in the middle without one. */
 	@ModifyReturnValue(method = "updateScreenPosition", at = @At("RETURN"))
 	private int bevel$placePanel(final int left, final int width, final int imageWidth) {
 		if (!this.bevel$docked) {
@@ -80,16 +81,19 @@ abstract class RecipeBookComponentMixin implements DockedRecipeBook {
 		return this.isVisible() && !this.widthTooNarrow ? DockedRecipeBook.panelLeft(width, imageWidth) : (width - imageWidth) / 2;
 	}
 
+	/** The left of the book. Everything in it is placed by this. */
 	@ModifyReturnValue(method = "getXOrigin", at = @At("RETURN"))
 	private int bevel$placeX(final int x) {
 		return this.bevel$docked && !this.widthTooNarrow ? DockedRecipeBook.panelLeft(this.width, BEVEL$PANEL_WIDTH) - WIDTH - GAP : x;
 	}
 
+	/** The top of the book. Everything in it is placed by this. */
 	@ModifyReturnValue(method = "getYOrigin", at = @At("RETURN"))
 	private int bevel$placeY(final int y) {
 		return this.bevel$docked ? this.bevel$hotbarTop - 1 - HEIGHT : y;
 	}
 
+	/** Lines the tabs up on top of the book. The game has them on its left side. */
 	@Inject(method = "updateTabs", at = @At("TAIL"))
 	private void bevel$placeTabs(final boolean isFiltering, final CallbackInfo ci) {
 		if (this.bevel$docked) {
@@ -103,6 +107,7 @@ abstract class RecipeBookComponentMixin implements DockedRecipeBook {
 		}
 	}
 
+	/** Clicks on the book and its tabs must not throw the carried item. */
 	@ModifyReturnValue(method = "hasClickedOutside", at = @At("RETURN"))
 	private boolean bevel$bookIsInside(
 		final boolean outside, final double x, final double y, final int leftPos, final int topPos, final int imageWidth, final int imageHeight
@@ -132,6 +137,7 @@ abstract class RecipeBookComponentMixin implements DockedRecipeBook {
 		return this.bevel$docked && this.bevel$openness < 1.0F;
 	}
 
+	/** Hides tooltips until the recipes have stopped moving. */
 	@Inject(method = "extractTooltip", at = @At("HEAD"), cancellable = true)
 	private void bevel$noTooltipWhileMoving(
 		final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final @Nullable Slot hoveredSlot, final CallbackInfo ci
@@ -141,6 +147,7 @@ abstract class RecipeBookComponentMixin implements DockedRecipeBook {
 		}
 	}
 
+	/** Ignores clicks until the recipes have stopped moving. */
 	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
 	private void bevel$noClicksWhileMoving(final MouseButtonEvent event, final boolean doubleClick, final CallbackInfoReturnable<Boolean> cir) {
 		if (this.bevel$moving()) {
@@ -148,6 +155,7 @@ abstract class RecipeBookComponentMixin implements DockedRecipeBook {
 		}
 	}
 
+	/** Moves the book to where it is right now and cuts off the part that is still behind the panel. */
 	@Inject(method = "extractRenderState", at = @At("HEAD"))
 	private void bevel$startSlide(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a, final CallbackInfo ci) {
 		if (this.bevel$docked) {
@@ -165,6 +173,7 @@ abstract class RecipeBookComponentMixin implements DockedRecipeBook {
 		}
 	}
 
+	/** Ends what {@link #bevel$startSlide} started. */
 	@Inject(method = "extractRenderState", at = @At("RETURN"))
 	private void bevel$endSlide(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a, final CallbackInfo ci) {
 		if (this.bevel$docked) {

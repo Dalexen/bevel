@@ -18,6 +18,7 @@ abstract class InventoryScreenMixin extends Screen {
 		super(title);
 	}
 
+	/** Replaces the x of the word Crafting. */
 	@ModifyArg(
 		method = "extractLabels",
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)V"),

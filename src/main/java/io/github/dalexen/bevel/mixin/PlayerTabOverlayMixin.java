@@ -100,10 +100,12 @@ abstract class PlayerTabOverlayMixin {
 		throw new AssertionError();
 	}
 
+	/** What is known about one player before the columns are measured. */
 	@Unique
 	private record Row(PlayerInfo info, Component name, int score, @Nullable Component scoreText) {
 	}
 
+	/** Remembers when the list was opened, for the motion. */
 	@Inject(method = "setVisible", at = @At("HEAD"))
 	private void bevel$startDrop(final boolean visible, final CallbackInfo ci) {
 		if (visible && !this.visible) {
@@ -111,6 +113,7 @@ abstract class PlayerTabOverlayMixin {
 		}
 	}
 
+	/** Replaces the vanilla list: measures everything first, then draws the panel, the lines of text and the rows. */
 	@Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
 	private void bevel$extractPanel(
 		final GuiGraphicsExtractor graphics, final int screenWidth, final Scoreboard scoreboard, final @Nullable Objective objective, final CallbackInfo ci
@@ -194,6 +197,7 @@ abstract class PlayerTabOverlayMixin {
 		graphics.pose().popMatrix();
 	}
 
+	/** Looks up the name and score of a player. */
 	@Unique
 	private Row bevel$row(final PlayerInfo info, final Scoreboard scoreboard, final @Nullable Objective objective, final boolean hearts) {
 		Component name = this.getNameForDisplay(info);
@@ -206,6 +210,7 @@ abstract class PlayerTabOverlayMixin {
 		return new Row(info, name, score.value(), text);
 	}
 
+	/** Draws one player: background, head, name, score or hearts, and connection. */
 	@Unique
 	private void bevel$extractRow(
 		final GuiGraphicsExtractor graphics,
@@ -246,6 +251,7 @@ abstract class PlayerTabOverlayMixin {
 		this.extractPingIcon(graphics, width - 2, x, contentY, row.info);
 	}
 
+	/** The first free height below the boss bars. */
 	@Unique
 	private int bevel$belowBossBars(final int screenHeight) {
 		int bars = ((BossHealthOverlayAccessor)this.minecraft.gui.hud.getBossOverlay()).bevel$events().size();
@@ -253,11 +259,13 @@ abstract class PlayerTabOverlayMixin {
 		return bars == 0 ? 8 : Math.min(4 + bars * 19, screenHeight / 3 + 11);
 	}
 
+	/** The height of a header or footer with the gap that sets it apart, or 0 if there is none. */
 	@Unique
 	private static int bevel$textHeight(final List<FormattedCharSequence> lines) {
 		return lines.isEmpty() ? 0 : lines.size() * 9 + 4;
 	}
 
+	/** Draws centred lines of text and returns the height below them. */
 	@Unique
 	private static int bevel$extractLines(final GuiGraphicsExtractor graphics, final Font font, final List<FormattedCharSequence> lines, final int middle, final int top) {
 		int y = top;

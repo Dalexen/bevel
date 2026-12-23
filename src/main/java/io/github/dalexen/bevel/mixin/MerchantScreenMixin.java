@@ -16,6 +16,7 @@ abstract class MerchantScreenMixin extends AbstractContainerScreen<MerchantMenu>
 		super(menu, inventory, title);
 	}
 
+	/** Moves the label from the left of the inventory to its middle. */
 	@ModifyArg(
 		method = "extractLabels",
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)V", ordinal = 2),
